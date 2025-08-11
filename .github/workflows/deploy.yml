@@ -1,0 +1,30 @@
+name: Deploy Contador Serverless na AWS
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch: # Permite acionar manualmente
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: 1. Checkout do código
+        uses: actions/checkout@v4
+
+      - name: 2. Configurar credenciais da AWS
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: us-east-1
+
+      - name: 3. Setup do Terraform
+        uses: hashicorp/setup-terraform@v3
+
+      - name: 4. Terraform Init
+        run: terraform init
+
+      - name: 5. Terraform Apply
+        run: terraform apply -auto-approve
